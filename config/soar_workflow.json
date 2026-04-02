@@ -1,0 +1,87 @@
+{
+  "name": "Wazuh_VT_UFW_Automated_Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wazuh-alert-receiver",
+        "options": {}
+      },
+      "name": "Wazuh_Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "command": "=python3 /home/yusuf/Automated-SOC-SOAR-Pipeline/scripts/virustotal_check.py {{$json.body.data.srcip}}"
+      },
+      "name": "Threat_Intel_Check",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.stdout}}",
+              "value2": "MALICIOUS"
+            }
+          ]
+        }
+      },
+      "name": "Decision_Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "command": "=sudo python3 /home/yusuf/Automated-SOC-SOAR-Pipeline/scripts/ufw_block.py {{$node[\"Wazuh_Webhook\"].json.body.data.srcip}}"
+      },
+      "name": "Zero_Touch_Remediation",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1000, 150]
+    }
+  ],
+  "connections": {
+    "Wazuh_Webhook": {
+      "main": [
+        [
+          {
+            "node": "Threat_Intel_Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Threat_Intel_Check": {
+      "main": [
+        [
+          {
+            "node": "Decision_Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision_Gate": {
+      "main": [
+        [
+          {
+            "node": "Zero_Touch_Remediation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}
