@@ -1,4 +1,4 @@
-# Automated SOC & SOAR Pipeline
+# Automated SOC & SOAR Pipeline 
 
 ## Executive Summary
 This repository demonstrates a fully functional, automated Security Operations Center (SOC) pipeline. Designed to minimize Mean Time to Respond (MTTR) and reduce operational overhead, this project integrates SIEM detection capabilities with SOAR orchestration to achieve zero-touch incident remediation.
